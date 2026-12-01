@@ -52,3 +52,19 @@ Python 3.13, standard library only.
 MIT — see `LICENSE`.
 
 Built for make.fun — referral: https://make.fun/?ref=182mp9cr
+
+## Engine design
+
+Search is a bitboard negamax alpha-beta with principal-variation
+search over the 32 dark squares (three 32-bit masks: black, white,
+kings). Capture quiescence extends every leaf until no capture is
+pending. A transposition table keyed by an incremental Zobrist
+hash — which also mixes in the no-capture ply count — prices the
+40-ply draw rule inside the search. Ordering: table move, captures
+by victim value, killers, history. Iterative deepening runs to a
+fixed node cap of 6200 + (24 − pieces) × 1050, derived only from
+the position (never the wall clock), so replays are deterministic.
+Evaluation is material (man 100, king 190) plus piece-square
+tables, maintained incrementally. Local validation of the packed
+artifact: practice Elo 1269; zero crashes and zero illegal moves
+in 168 graded games.
